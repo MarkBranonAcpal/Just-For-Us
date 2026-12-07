@@ -1,0 +1,42 @@
+generator client { provider = "prisma-client-js" }
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String
+  passHash  String
+  recoveryQ String
+  recoveryA String
+  role      String    @default("USER")
+  banned    Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  created   Session[] @relation("creator")
+  joined    Session[] @relation("partner")
+  notes     Note[]
+}
+model Session {
+  id        String    @id @default(cuid())
+  code      String    @unique
+  creatorId String
+  creator   User      @relation("creator", fields: [creatorId], references: [id], onDelete: Cascade)
+  partnerId String?
+  partner   User?     @relation("partner", fields: [partnerId], references: [id], onDelete: SetNull)
+  config    Json
+  shots     Json
+  status    String    @default("WAITING")
+  createdAt DateTime  @default(now())
+  doneAt    DateTime?
+}
+model Note {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  link      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
